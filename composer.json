@@ -1,0 +1,54 @@
+{
+    "name": "iqworks/consentiq",
+    "description": "ConsentIQ server SDK for PHP: record and check consent for DPDP, GDPR and PDPL from PHP backends",
+    "type": "library",
+    "license": "MIT",
+    "keywords": ["consent", "dpdp", "gdpr", "pdpl", "consentiq", "privacy"],
+    "homepage": "https://github.com/iqworksai/consentiq-php",
+    "authors": [
+        {
+            "name": "IQWorks",
+            "homepage": "https://iqworks.ai"
+        }
+    ],
+    "support": {
+        "issues": "https://github.com/iqworksai/consentiq-php/issues",
+        "source": "https://github.com/iqworksai/consentiq-php"
+    },
+    "require": {
+        "php": ">=8.2",
+        "ext-curl": "*",
+        "ext-json": "*",
+        "ext-mbstring": "*"
+    },
+    "require-dev": {
+        "friendsofphp/php-cs-fixer": "^3.64",
+        "nyholm/psr7": "^1.8",
+        "phpstan/phpstan": "^2.0",
+        "phpunit/phpunit": "^11.5",
+        "psr/http-client": "^1.0",
+        "psr/http-factory": "^1.1"
+    },
+    "suggest": {
+        "psr/http-client-implementation": "To send requests through your own PSR-18 client with Psr18Transport"
+    },
+    "autoload": {
+        "psr-4": {
+            "IQWorks\\ConsentIQ\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "IQWorks\\ConsentIQ\\Tests\\": "tests/"
+        }
+    },
+    "scripts": {
+        "test": "phpunit",
+        "lint": "php-cs-fixer check --diff",
+        "fix": "php-cs-fixer fix",
+        "analyse": "phpstan analyse"
+    },
+    "config": {
+        "sort-packages": true
+    }
+}
