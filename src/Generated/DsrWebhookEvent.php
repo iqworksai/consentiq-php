@@ -19,7 +19,7 @@ final readonly class DsrWebhookEvent
      * @param string $id The event id; the same on every retry and replay, so a receiver can drop duplicates.
      * @param string $origin Where the event was raised: "database" for an event raised when a record changes.
      * @param string $type The event type. Kept a string so a receiver built today still parses an event type added later.
-     * @param string $version The webhook contract version, 2026-09-10 today.
+     * @param string $version The webhook contract version, a date in YYYY-MM-DD form. A new version is announced when the contract changes.
      * @param array<string, mixed> $additionalProperties Fields the spec does not name, kept as received.
      */
     public function __construct(
