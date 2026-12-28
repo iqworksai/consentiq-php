@@ -13,10 +13,47 @@ final class Support
     // ECMAScript's WhiteSpace and LineTerminator set, which JavaScript's trim() and \s use. NEL (U+0085) is not in it.
     public const JS_SPACE = '\x{0009}-\x{000D}\x{0020}\x{00A0}\x{1680}\x{2000}-\x{200A}\x{2028}\x{2029}\x{202F}\x{205F}\x{3000}\x{FEFF}';
 
-    /** Trims as JavaScript's String.prototype.trim() does, or returns null for text that is not valid UTF-8. */
+    /** The characters of JS_SPACE as UTF-8, to look up the last character of a string. */
+    private const JS_SPACE_CHARS = [
+        "\t" => true, "\n" => true, "\v" => true, "\f" => true, "\r" => true, ' ' => true, "\u{00A0}" => true,
+        "\u{1680}" => true, "\u{2000}" => true, "\u{2001}" => true, "\u{2002}" => true, "\u{2003}" => true,
+        "\u{2004}" => true, "\u{2005}" => true, "\u{2006}" => true, "\u{2007}" => true, "\u{2008}" => true,
+        "\u{2009}" => true, "\u{200A}" => true, "\u{2028}" => true, "\u{2029}" => true, "\u{202F}" => true,
+        "\u{205F}" => true, "\u{3000}" => true, "\u{FEFF}" => true,
+    ];
+
+    /**
+     * Trims as JavaScript's String.prototype.trim() does, or returns null for text that is not valid UTF-8.
+     *
+     * The start is the first character that is not a space; the end is found by stepping back one character at a time.
+     * Removing /[space]+$/ instead tries the pattern at every space in a long run, which takes quadratic time without
+     * the PCRE JIT (100,000 tabs took two minutes). The webhook signature header goes through this before it is
+     * verified.
+     */
     public static function jsTrim(string $value): ?string
     {
-        return preg_replace('/^[' . self::JS_SPACE . ']+|[' . self::JS_SPACE . ']+$/uD', '', $value);
+        $found = preg_match('/[^' . self::JS_SPACE . ']/u', $value, $match, PREG_OFFSET_CAPTURE);
+        if ($found === false) {
+            return null;
+        }
+        if ($found === 0) {
+            return '';
+        }
+        $start = $match[0][1];
+        $end = strlen($value);
+        // The text is valid UTF-8 and starts at $start with a character that is not a space, so stepping back over
+        // continuation bytes always lands on the start of a character at or after $start.
+        while ($end > $start) {
+            $lead = $end - 1;
+            while ((ord($value[$lead]) & 0xC0) === 0x80) {
+                $lead--;
+            }
+            if (!isset(self::JS_SPACE_CHARS[substr($value, $lead, $end - $lead)])) {
+                break;
+            }
+            $end = $lead;
+        }
+        return substr($value, $start, $end - $start);
     }
 
     // PHP's hash_hmac() signs with an empty key without complaint, and anyone can make that signature.
